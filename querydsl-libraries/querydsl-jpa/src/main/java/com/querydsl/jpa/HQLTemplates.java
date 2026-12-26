@@ -17,6 +17,7 @@ import com.querydsl.core.types.Operator;
 import com.querydsl.core.types.Ops;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,6 +28,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -154,13 +156,13 @@ public class HQLTemplates extends JPQLTemplates {
       return constant + "BI";
     } else if (constant instanceof BigDecimal bigDecimal) {
       return bigDecimal.toPlainString() + "BD";
-    } else if (constant instanceof java.sql.Date) {
-      return "{d '" + constant + "'}";
-    } else if (constant instanceof java.sql.Time) {
-      return "{t '" + constant + "'}";
-    } else if (constant instanceof Timestamp) {
-      return "{ts '" + constant + "'}";
-    } else if (constant instanceof java.util.Date date) {
+    } else if (constant instanceof java.sql.Date date) {
+      return "{d '" + java.sql.Date.valueOf(date.toLocalDate()) + "'}";
+    } else if (constant instanceof Time time) {
+      return "{t '" + Time.valueOf(time.toLocalTime()) + "'}";
+    } else if (constant instanceof Timestamp timestamp) {
+      return "{ts '" + Timestamp.valueOf(timestamp.toLocalDateTime()) + "'}";
+    } else if (constant instanceof Date date) {
       return "{ts '" + new Timestamp(date.getTime()) + "'}";
     } else if (constant instanceof LocalDate date) {
       return "{" + DateTimeFormatter.ISO_LOCAL_DATE.format(date) + "}";

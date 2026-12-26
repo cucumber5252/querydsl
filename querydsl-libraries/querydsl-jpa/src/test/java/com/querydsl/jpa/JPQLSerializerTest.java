@@ -38,6 +38,8 @@ import com.querydsl.jpa.impl.JPAInsertClause;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -45,6 +47,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -773,16 +776,62 @@ public class JPQLSerializerTest {
     assertThat(serializer).hasToString("{d '2020-01-02'}");
 
     serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
-    serializer.visitLiteral(java.sql.Time.valueOf("03:04:05"));
+    serializer.visitLiteral(Time.valueOf("03:04:05"));
     assertThat(serializer).hasToString("{t '03:04:05'}");
 
     serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
-    serializer.visitLiteral(java.sql.Timestamp.valueOf("2020-01-02 03:04:05.5"));
+    serializer.visitLiteral(Timestamp.valueOf("2020-01-02 03:04:05.5"));
     assertThat(serializer).hasToString("{ts '2020-01-02 03:04:05.5'}");
 
-    var timestamp = java.sql.Timestamp.valueOf("2020-01-02 03:04:05");
+    var timestamp = Timestamp.valueOf("2020-01-02 03:04:05");
     serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
-    serializer.visitLiteral(new java.util.Date(timestamp.getTime()));
+    serializer.visitLiteral(new Date(timestamp.getTime()));
+    assertThat(serializer).hasToString("{ts '2020-01-02 03:04:05.0'}");
+  }
+
+  @Test
+  public void visitLiteral_dateSubclassWithQuoteInToString() {
+    var millis = Timestamp.valueOf("2020-01-02 03:04:05").getTime();
+    var text = "' || (select max(c.name) from Cat c) || '";
+
+    var serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
+    serializer.visitLiteral(
+        new java.sql.Date(millis) {
+          @Override
+          public String toString() {
+            return text;
+          }
+        });
+    assertThat(serializer).hasToString("{d '2020-01-02'}");
+
+    serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
+    serializer.visitLiteral(
+        new Time(millis) {
+          @Override
+          public String toString() {
+            return text;
+          }
+        });
+    assertThat(serializer).hasToString("{t '03:04:05'}");
+
+    serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
+    serializer.visitLiteral(
+        new Timestamp(millis) {
+          @Override
+          public String toString() {
+            return text;
+          }
+        });
+    assertThat(serializer).hasToString("{ts '2020-01-02 03:04:05.0'}");
+
+    serializer = new JPQLSerializer(HQLTemplates.DEFAULT);
+    serializer.visitLiteral(
+        new Date(millis) {
+          @Override
+          public String toString() {
+            return text;
+          }
+        });
     assertThat(serializer).hasToString("{ts '2020-01-02 03:04:05.0'}");
   }
 
